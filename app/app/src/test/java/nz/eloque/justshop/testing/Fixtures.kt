@@ -27,3 +27,5 @@ fun item(content: String, checked: Boolean = false, timestamp: Long = 0, id: UUI
 /** Waits in real time, for flows fed by OkHttp's threads, where virtual test time would time out at once. */
 fun <T> Flow<T>.awaitFirst(timeoutMillis: Long = 5_000, predicate: (T) -> Boolean): T =
     runBlocking { withTimeout(timeoutMillis) { first(predicate) } }
+
+fun string(id: Int, vararg args: Any): String = testContext().getString(id, *args)
