@@ -130,3 +130,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.androidx.browser)
 }
+
+tasks.withType<Test>().configureEach {
+    inputs.property("justshopBackend", providers.environmentVariable("JUSTSHOP_BACKEND").orElse(""))
+}

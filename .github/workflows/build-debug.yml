@@ -43,3 +43,28 @@ jobs:
         with:
           name: apk
           path: app/app/build/outputs/apk/debug
+  end-to-end:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp .github/ci-gradle.properties ~/.gradle/gradle.properties
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build backend
+        working-directory: ./backend
+        run: cargo build
+
+      - name: Test app against backend
+        working-directory: ./app
+        env:
+          JUSTSHOP_BACKEND: ${{ github.workspace }}/backend/target/debug/justshop-backend
+        run: ./gradlew testDebugUnitTest --tests 'nz.eloque.justshop.EndToEndTest'
