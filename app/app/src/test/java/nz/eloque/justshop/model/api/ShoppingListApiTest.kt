@@ -1,27 +1,17 @@
 package nz.eloque.justshop.model.api
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
-import nz.eloque.justshop.model.auth.AuthMode
-import nz.eloque.justshop.model.auth.AuthStore
 import nz.eloque.justshop.model.shopping_list.ShoppingItem
 import nz.eloque.justshop.testing.ServerSocket
+import nz.eloque.justshop.testing.TestApp
 import nz.eloque.justshop.testing.awaitFirst
 import nz.eloque.justshop.testing.item
-import nz.eloque.justshop.testing.testContext
-import nz.eloque.justshop.testing.testPrefs
-import okhttp3.OkHttpClient
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -30,27 +20,14 @@ import java.util.concurrent.TimeUnit
 @RunWith(RobolectricTestRunner::class)
 class ShoppingListApiTest {
 
-    private val server = MockWebServer()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private lateinit var authStore: AuthStore
-    private lateinit var api: ShoppingListApi
-
-    @Before
-    fun setUp() {
-        server.start()
-        authStore = AuthStore(testContext(), testPrefs())
-        api = ShoppingListApi(testPrefs(), authStore, OkHttpClient(), scope)
-    }
+    private val app = TestApp()
+    private val server = app.server
+    private val api = app.api
 
     @After
-    fun tearDown() {
-        api.disconnect()
-        scope.cancel()
-        server.close()
-    }
+    fun tearDown() = app.close()
 
-    private fun onboard() =
-        authStore.completeOnboarding(server.url("/").toString().trimEnd('/'), "home", AuthMode.NONE)
+    private fun onboard() = app.onboard()
 
     @Test
     fun `update posts the item to the current list`() = runBlocking {
