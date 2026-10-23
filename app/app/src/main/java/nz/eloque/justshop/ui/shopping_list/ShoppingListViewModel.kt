@@ -46,9 +46,13 @@ class ShoppingListViewModel @Inject constructor(
                 _loginUrl.value = oidcLogin.start(authStore.serverUrl)
             } catch (e: Exception) {
                 Log.w(TAG, "Starting login failed", e)
+                _signInFailed.send(Unit)
             }
         }
     }
+
+    private val _signInFailed = Channel<Unit>(Channel.CONFLATED)
+    val signInFailed: Flow<Unit> = _signInFailed.receiveAsFlow()
 
     fun loginLaunched() {
         _loginUrl.value = null

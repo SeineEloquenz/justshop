@@ -55,10 +55,17 @@ fun ShoppingListView(
     val loginUrl by shoppingListViewModel.loginUrl.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val notSaved = stringResource(R.string.change_not_saved)
+    val loginFailed = stringResource(R.string.login_failed)
 
     LaunchedEffect(Unit) {
         shoppingListViewModel.updateFailed.collect {
             Toast.makeText(context, notSaved, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        shoppingListViewModel.signInFailed.collect {
+            Toast.makeText(context, loginFailed, Toast.LENGTH_LONG).show()
         }
     }
 

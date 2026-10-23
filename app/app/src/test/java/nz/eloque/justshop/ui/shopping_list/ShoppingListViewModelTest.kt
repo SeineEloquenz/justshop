@@ -75,15 +75,14 @@ class ShoppingListViewModelTest {
         assertNull(viewModel.loginUrl.value)
     }
 
-    // Documents current behaviour: a failed sign in is only logged, the user sees nothing.
     @Test
-    fun `failed sign in publishes nothing`() = runBlocking {
+    fun `failed sign in is reported`() {
         app.onboard(AuthMode.OIDC)
         app.server.enqueue(MockResponse.Builder().code(500).build())
 
         viewModel.signIn()
 
-        app.server.takeRequest()
-        assertNull(withTimeoutOrNull(500) { viewModel.loginUrl.first { it != null } })
+        viewModel.signInFailed.awaitFirst { true }
+        assertNull(viewModel.loginUrl.value)
     }
 }

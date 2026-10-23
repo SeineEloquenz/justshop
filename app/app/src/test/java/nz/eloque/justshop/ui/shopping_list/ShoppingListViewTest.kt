@@ -1,5 +1,6 @@
 package nz.eloque.justshop.ui.shopping_list
 
+import android.os.Looper
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.test.hasAnyAncestor
@@ -28,6 +29,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,5 +128,20 @@ class ShoppingListViewTest {
 
         val request = app.server.takeRequest(5, TimeUnit.SECONDS) ?: error("No login was started")
         assertEquals("/v2/auth/oidc/start", request.url.encodedPath)
+    }
+
+    @Test
+    fun `failed sign in shows a message`() {
+        app.onboard(AuthMode.OIDC)
+        show()
+        awaitText(string(R.string.sign_in_required))
+        app.server.enqueue(MockResponse.Builder().code(500).build())
+
+        composeRule.onNodeWithText(string(R.string.sign_in)).performClick()
+
+        composeRule.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            ShadowToast.getTextOfLatestToast() == string(R.string.login_failed)
+        }
     }
 }
