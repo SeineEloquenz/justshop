@@ -7,7 +7,6 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okio.ByteString
-import org.json.JSONException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -54,10 +53,21 @@ class ApiWebSocketListenerTest {
         assertEquals(listOf(emptyMap<UUID, ShoppingItem>()), updates)
     }
 
-    // Documents current behaviour: a malformed message is not caught and reaches OkHttp.
-    @Test(expected = JSONException::class)
-    fun `malformed message throws`() {
+    @Test
+    fun `malformed message is ignored`() {
         listener.onMessage(socket, "not json")
+
+        assertEquals(emptyList<Map<UUID, ShoppingItem>>(), updates)
+        assertEquals(emptyList<WebSocket>(), lost)
+    }
+
+    @Test
+    fun `message with an invalid item is ignored as a whole`() {
+        val milk = item("Milk")
+
+        listener.onMessage(socket, """{"${milk.id}":${milk.toJson()},"x":{"id":"not-a-uuid","content":"x","checked":false,"timestamp":0}}""")
+
+        assertEquals(emptyList<Map<UUID, ShoppingItem>>(), updates)
     }
 
     @Test
