@@ -23,8 +23,15 @@ android {
     }
 
     namespace = "nz.eloque.justshop"
-    compileSdk = 37
-    buildToolsVersion = "37.0.0"
+    compileSdk {
+        val (api, minor) =
+            libs.versions.compileSdk
+                .get()
+                .split(".")
+                .map(String::toInt)
+        version = release(api) { minorApiLevel = minor }
+    }
+    buildToolsVersion = libs.versions.buildTools.get()
 
     defaultConfig {
         applicationId = "nz.eloque.justshop"
