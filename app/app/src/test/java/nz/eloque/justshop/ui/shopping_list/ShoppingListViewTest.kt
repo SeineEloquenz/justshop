@@ -19,7 +19,9 @@ import mockwebserver3.MockResponse
 import nz.eloque.justshop.R
 import nz.eloque.justshop.model.auth.AuthMode
 import nz.eloque.justshop.model.shopping_list.ShoppingItem
+import nz.eloque.justshop.testing.ServerSocket
 import nz.eloque.justshop.testing.TestApp
+import nz.eloque.justshop.testing.awaitFirst
 import nz.eloque.justshop.testing.item
 import nz.eloque.justshop.testing.string
 import org.json.JSONObject
@@ -114,6 +116,38 @@ class ShoppingListViewTest {
         val sent = sentItem()
         assertEquals("Bread", sent.content)
         assertEquals(false, sent.checked)
+    }
+
+    private fun awaitNoText(text: String) = composeRule.waitUntil(5_000) {
+        composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
+    }
+
+    @Test
+    fun `offline banner is shown until the connection opens`() {
+        app.onboard()
+        show()
+        awaitText(string(R.string.offline))
+
+        app.server.enqueue(ServerSocket().response)
+        app.repository.connect()
+        app.api.connected.awaitFirst { it }
+
+        awaitNoText(string(R.string.offline))
+    }
+
+    @Test
+    fun `offline banner appears when the connection is lost`() {
+        app.onboard()
+        app.server.enqueue(ServerSocket().response)
+        app.repository.connect()
+        app.api.connected.awaitFirst { it }
+        show()
+        composeRule.mainClock.advanceTimeBy(5_000)
+        composeRule.onNodeWithText(string(R.string.offline)).assertDoesNotExist()
+
+        app.repository.disconnect()
+
+        awaitText(string(R.string.offline))
     }
 
     @Test

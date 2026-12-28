@@ -13,10 +13,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -26,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -36,12 +42,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nz.eloque.compose_kit.input.SubmittableTextField
 import nz.eloque.justshop.R
 import nz.eloque.justshop.model.auth.launchLogin
 import nz.eloque.justshop.model.shopping_list.ShoppingItem
 import java.util.UUID
+import kotlin.time.Duration.Companion.seconds
+
+private val OFFLINE_NOTICE_DELAY = 2.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,6 +62,8 @@ fun ShoppingListView(
 ) {
     val shoppingListUiState by shoppingListViewModel.items.collectAsStateWithLifecycle()
     val signInRequired by shoppingListViewModel.signInRequired.collectAsStateWithLifecycle()
+    val connected by shoppingListViewModel.connected.collectAsStateWithLifecycle()
+    var showOffline by remember { mutableStateOf(false) }
     val loginUrl by shoppingListViewModel.loginUrl.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val notSaved = stringResource(R.string.change_not_saved)
@@ -67,6 +79,11 @@ fun ShoppingListView(
         shoppingListViewModel.signInFailed.collect {
             Toast.makeText(context, loginFailed, Toast.LENGTH_LONG).show()
         }
+    }
+
+    LaunchedEffect(connected) {
+        if (!connected) delay(OFFLINE_NOTICE_DELAY)
+        showOffline = !connected
     }
 
     LaunchedEffect(loginUrl) {
@@ -92,6 +109,9 @@ fun ShoppingListView(
                     }
                 }
             }
+        }
+        if (showOffline && !signInRequired) {
+            OfflineBanner()
         }
         val listState = rememberLazyListState(initialFirstVisibleItemIndex = shoppingListUiState.size)
         LazyColumn(
@@ -127,6 +147,35 @@ fun ShoppingListView(
             }
         )
     }
+}
+
+@Composable
+private fun OfflineBanner() {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(5.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(imageVector = Icons.Default.CloudOff, contentDescription = null)
+            Column {
+                Text(stringResource(R.string.offline), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.offline_hint), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun OfflineBannerPreview() {
+    OfflineBanner()
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)

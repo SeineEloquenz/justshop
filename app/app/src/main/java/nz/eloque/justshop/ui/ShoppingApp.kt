@@ -1,11 +1,7 @@
 package nz.eloque.justshop.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -13,7 +9,6 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingBag
-import androidx.compose.material.icons.filled.SignalCellularConnectedNoInternet0Bar
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,11 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -99,7 +91,6 @@ fun ShoppingList(
             }
             composable(Screen.ShoppingList.route) {
                 val shoppingListViewModel: ShoppingListViewModel = hiltViewModel()
-                val connected by shoppingListViewModel.connected.collectAsStateWithLifecycle()
                 ShoppingListScaffold(
                     navController = navController,
                     title = stringResource(id = R.string.justshop),
@@ -112,20 +103,6 @@ fun ShoppingList(
                         }
                     }
                 ) { scrollBehavior ->
-                    if (!connected) {
-                        Box(modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Image(
-                                imageVector = Icons.Default.SignalCellularConnectedNoInternet0Bar,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.secondary),
-                                contentDescription = stringResource(R.string.justshop),
-                                contentScale = ContentScale.FillWidth,
-                                modifier = Modifier.fillMaxWidth(0.5f),
-                                alpha = 0.25f
-                            )
-                        }
-                    }
                     ShoppingListView(
                         shoppingListViewModel,
                         scrollBehavior = scrollBehavior,

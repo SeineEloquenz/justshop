@@ -35,4 +35,6 @@
     <string name="auth_status_oidc">Signed in as %1$s</string>
     <string name="change_server">Change server or sign out</string>
     <string name="change_not_saved">Could not reach the server. Your change was not saved.</string>
+    <string name="offline">Offline</string>
+    <string name="offline_hint">The list may be out of date and changes cannot be saved.</string>
 </resources>
