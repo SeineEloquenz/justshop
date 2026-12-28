@@ -93,7 +93,7 @@ class ShoppingListApi @Inject constructor(
     private val mediaType = "application/json".toMediaType()
     private val client = okHttpClient.newBuilder()
         .addInterceptor(AuthInterceptor(authStore))
-        .pingInterval(30, TimeUnit.SECONDS)
+        .pingInterval(10, TimeUnit.SECONDS)
         .build()
 
     @Synchronized
